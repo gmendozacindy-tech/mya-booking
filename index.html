@@ -254,7 +254,7 @@ let cv=(()=>{try{return localStorage.getItem('booking.view')||'day'}catch(e){ret
 const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 
 /* ---------- storage: Supabase (your own database), with an on-device copy for speed ---------- */
-const BOOK_URL=new URL('reserver/',location.href.split(/[?#]/)[0]).href;
+const BOOK_URL='https://gmendozacindy-tech.github.io/MyabeautyOnlinebooking/';
 const SUPA_URL='https://osatkpxscpjmhefwxldj.supabase.co',SUPA_KEY='sb_publishable_GmN7Ig_fYa1YFpLbYXRxTQ_zdelr4bC';
 const sb=supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const LS='booking.supa.v1';
