@@ -60,7 +60,7 @@ h2{font-size:22px;line-height:1.15;letter-spacing:-.01em;margin:0 0 14px;font-we
 .ev b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev small{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev .ok{position:absolute;top:6px;right:7px;width:16px;height:16px;border-radius:50%;background:var(--c);display:grid;place-items:center}
-.ev.blk{--c:var(--mute);background:repeating-linear-gradient(-45deg,var(--soft) 0 6px,transparent 6px 12px);border-left-color:var(--mute);border:1px dashed color-mix(in srgb,var(--mute) 50%,transparent);border-left:4px solid var(--mute)}
+.ev.blk{--c:var(--ink);color:var(--ink);background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--ink) 8%,transparent) 0 6px,transparent 6px 12px),color-mix(in srgb,var(--ink) 13%,var(--bg));border-left:4px solid var(--ink)}.ev.blk small{color:var(--ink);opacity:.8;font-weight:600}
 .now{position:absolute;left:44px;right:0;height:2px;background:var(--acc);pointer-events:none;z-index:2}
 .now:before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
 .fab{position:fixed;right:max(18px,calc(50% - 432px));bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(214,51,108,.6);z-index:6}
@@ -120,7 +120,7 @@ textarea.in{height:auto;min-height:92px;padding:12px;resize:vertical;line-height
 .wl{position:relative}.wl span{position:absolute;right:3px;font-size:10px;color:var(--mute);transform:translateY(-50%)}
 .wc{position:relative;background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--HW))}.wc .off{left:0}
 .we{position:absolute;border-radius:5px;background:var(--c);color:#fff;font-size:10px;font-weight:700;line-height:1.15;padding:2px 3px;overflow:hidden;text-align:left;word-break:break-word;align-items:flex-start;display:flex}
-.we.blk{background:repeating-linear-gradient(-45deg,var(--soft) 0 4px,var(--line) 4px 8px)}
+.we.blk{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--bg) 14%,transparent) 0 4px,transparent 4px 8px),color-mix(in srgb,var(--ink) 62%,var(--bg));color:var(--bg);flex-direction:column}.we small{font-size:9px;font-weight:600;opacity:.85}
 .mo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-top:4px}
 .mh{text-align:center;font-size:12px;color:var(--mute);font-weight:600;padding:4px 0}
 .mc{min-height:62px;border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--soft)}
@@ -153,7 +153,7 @@ textarea.in{height:auto;min-height:92px;padding:12px;resize:vertical;line-height
 .olk{display:flex;align-items:center;gap:10px;padding:10px 0;font-weight:600;border-bottom:1px solid var(--line)}
 .olk input{width:20px;height:20px;accent-color:var(--acc)}
 .lnk{word-break:break-all;font-weight:600;color:var(--acc)}
-</style>
+.mc em{font-style:normal;font-size:9px;font-weight:700;line-height:1.5;padding:0 4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 62%,var(--bg));color:var(--bg)}.mc.on em{background:var(--bg);color:var(--ink)}.dy i span.bk{border-radius:1px;background:var(--mute)}#strip,#wk,#mo{touch-action:pan-y}.cpk{display:flex;gap:8px}.cpk .in{flex:1;min-width:0}.cpk .sec{flex:none}.cl{max-height:250px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;margin-top:6px;padding:0 12px;background:var(--card)}.cl .row{padding:9px 0}.cl .row:last-child{border-bottom:0}.cl .av{width:34px;height:34px;font-size:13px}.cl .row.nw b{color:var(--acc)}.cl .row.on{font-weight:700}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>if(top!==self)top.location.replace(self.location.href)</script>
 </head>
@@ -314,7 +314,7 @@ function renderStrip(){
   const w=weekStart(sel),t=today();
   $('#mon').textContent=pd(sel).toLocaleDateString(undefined,{month:'long',year:'numeric'});
   let h='';for(let i=0;i<7;i++){const d=addD(w,i),dt=pd(d);
-    const dots=all('appt').filter(a=>a.date===d).slice(0,3).map(a=>`<span style="--c:${esc(colorOf(a))}"></span>`).join('');
+    const dots=all('appt').filter(a=>a.date===d).slice(0,3).map(a=>`<span style="--c:${esc(colorOf(a))}"></span>`).join('')+(items(d).some(i=>i.t==='b')?'<span class="bk"></span>':'');
     h+=`<button class="dy${d===sel?' on':''}${d===t?' td':''}" data-d="${d}" aria-label="${esc(fD(d))}"><small>${esc(dt.toLocaleDateString(undefined,{weekday:'short'}).slice(0,3))}</small><b>${dt.getDate()}</b><i>${dots}</i></button>`}
   $('#strip').innerHTML=h;
 }
@@ -329,7 +329,7 @@ function renderDay(){
   const ev=list.map(it=>{
     const top=(it.s-sh*60)/60*H,ht=Math.max((it.e-it.s)/60*H-3,26);
     const pos=`top:${top}px;height:${ht}px;left:calc(${it.lane} * 100% / ${it.n});width:calc(100% / ${it.n} - 4px)`;
-    if(it.t==='b')return `<button class="ev blk" data-b="${esc(it.id)}" style="${pos}"><b>${esc(it.label||'Blocked')}</b><small>${fT(it.s)}–${fT(it.e)}${it.repeat?' · weekly':''}</small></button>`;
+    if(it.t==='b')return `<button class="ev blk" data-b="${esc(it.id)}" style="${pos}"><b>Block time${it.label?' · '+esc(it.label):''}</b><small>${fT(it.s)} – ${fT(it.e)}${it.repeat?' · every week':''}</small></button>`;
     const sv=svc(it.service);
     return `<button class="ev" data-a="${esc(it.id)}" style="${pos};--c:${esc(colorOf(it))}"><b>${esc(cname(it))}</b><small>${fT(it.s)}–${fT(it.e)}${sv?' · '+esc(sv.name):''}${it.dep&&it.dep.status!=='paid'?' · deposit due':''}${it.source==='online'?' · online':''}</small>${it.reminded?`<span class="ok" title="Reminder sent">${ic.chk}</span>`:''}</button>`}).join('');
   const off=!dh.open?`<div class="off" style="top:0;bottom:0"></div>`:`<div class="off" style="top:0;height:${Math.max(0,(dh.s-sh*60)/60*H)}px"></div><div class="off" style="top:${(dh.e-sh*60)/60*H}px;bottom:0"></div>`;
@@ -350,7 +350,7 @@ function renderWeek(){
   h+=`<div class="wl" style="height:${Ht}px">${lab}</div>`+days.map(d=>{const dh=dayH(d);
     const off=!dh.open?'<div class="off" style="top:0;bottom:0"></div>':`<div class="off" style="top:0;height:${Math.max(0,(dh.s-sh*60)/60*HW)}px"></div><div class="off" style="top:${(dh.e-sh*60)/60*HW}px;bottom:0"></div>`;
     const ev=lay(items(d)).map(it=>{const pos=`top:${(it.s-sh*60)/60*HW}px;height:${Math.max((it.e-it.s)/60*HW-2,14)}px;left:calc(${it.lane} * 100% / ${it.n});width:calc(100% / ${it.n} - 1px)`;
-      return it.t==='b'?`<button class="we blk" data-b="${esc(it.id)}" style="${pos}" aria-label="${esc(it.label||'Blocked')}"></button>`:`<button class="we" data-a="${esc(it.id)}" style="${pos};--c:${esc(colorOf(it))}">${esc(cname(it).split(' ')[0])}</button>`}).join('');
+      return it.t==='b'?`<button class="we blk" data-b="${esc(it.id)}" style="${pos}" aria-label="Block time ${esc(fT(it.s))} to ${esc(fT(it.e))}${it.label?', '+esc(it.label):''}">Block${it.e-it.s>=50?`<small>${esc(fT(it.s))}</small>`:''}</button>`:`<button class="we" data-a="${esc(it.id)}" style="${pos};--c:${esc(colorOf(it))}">${esc(cname(it).split(' ')[0])}</button>`}).join('');
     return `<div class="wc" data-wd="${d}" style="height:${Ht}px">${off}${ev}</div>`}).join('');
   $('#wk').innerHTML=`<div class="wk" style="--HW:${HW}px">${h}</div>`;$('#wk').dataset.sh=sh;
   sumFor(days,`${fD(w,{day:'numeric',month:'short'})} – ${fD(days[6],{day:'numeric',month:'short'})}`);
@@ -358,8 +358,8 @@ function renderWeek(){
 function renderMonth(){
   const d=pd(sel),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1),st=new Date(y,m,1-first.getDay()),t=today(),dates=[];
   let h=[0,1,2,3,4,5,6].map(i=>`<div class="mh">${esc(wdName(i,'narrow'))}</div>`).join('');
-  for(let i=0;i<42;i++){const x=new Date(st);x.setDate(st.getDate()+i);if(i===35&&x.getMonth()!==m)break;const ds=ymd(x),ap=all('appt').filter(a=>a.date===ds);if(x.getMonth()===m)dates.push(ds);
-    h+=`<button class="mc${x.getMonth()!==m?' out':''}${dayH(ds).open?'':' cl'}${ds===t?' td':''}${ds===sel?' on':''}" data-d="${ds}" aria-label="${esc(fD(ds))}, ${ap.length} appointments"><b>${x.getDate()}</b><i>${ap.slice(0,4).map(a=>`<span style="--c:${esc(colorOf(a))}"></span>`).join('')}</i>${ap.length>4?`<small>+${ap.length-4}</small>`:''}</button>`}
+  for(let i=0;i<42;i++){const x=new Date(st);x.setDate(st.getDate()+i);if(i===35&&x.getMonth()!==m)break;const ds=ymd(x),ap=all('appt').filter(a=>a.date===ds),nb=items(ds).filter(i=>i.t==='b').length;if(x.getMonth()===m)dates.push(ds);
+    h+=`<button class="mc${x.getMonth()!==m?' out':''}${dayH(ds).open?'':' cl'}${ds===t?' td':''}${ds===sel?' on':''}" data-d="${ds}" aria-label="${esc(fD(ds))}, ${ap.length} appointments${nb?', blocked time':''}"><b>${x.getDate()}</b><i>${ap.slice(0,4).map(a=>`<span style="--c:${esc(colorOf(a))}"></span>`).join('')}</i>${ap.length>4?`<small>+${ap.length-4}</small>`:''}${nb?'<em>Block</em>':''}</button>`}
   $('#mo').innerHTML=`<div class="mo">${h}</div>`;sumFor(dates,d.toLocaleDateString(undefined,{month:'long',year:'numeric'}));
 }
 function renderCal(){
@@ -392,17 +392,23 @@ $('#nw').onclick=()=>go(cv==='month'?addMo(sel,1):addD(sel,7),1);
 $('#today').onclick=()=>{const t=today();go(t,t>sel?1:-1);if(cv==='day')scrollNow()};
 function scrollNow(){const H=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--H'))||64;const h=Math.max(new Date().getHours()-1,dims.sh);window.scrollTo({top:Math.max(0,(h-dims.sh)*H),behavior:RM.matches?'auto':'smooth'})}
 
-/* swipe the timeline sideways to change day: tracks the finger 1:1, commits on distance or flick */
-{let x0=0,y0=0,dx=0,t0=0,lock=null,id=null,swiped=false;const tl=$('#tl');
+/* swipe sideways to change day, week or month: tracks the finger 1:1, commits on distance or flick */
+function swipeNav(tl,step){let x0=0,y0=0,dx=0,t0=0,lock=null,id=null,swiped=false;
  tl.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;id=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;t0=performance.now();lock=null;swiped=false});
  tl.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const mx=e.clientX-x0,my=e.clientY-y0;
    if(!lock&&Math.hypot(mx,my)>10)lock=Math.abs(mx)>Math.abs(my)*1.4?'x':'y';
    if(lock==='x'){dx=mx;swiped=true;tl.style.transition='none';tl.style.transform=`translateX(${dx*.6}px)`;tl.style.opacity=String(1-Math.min(Math.abs(dx)/600,.4))}});
  const end=e=>{if(e.pointerId!==id)return;id=null;if(lock!=='x')return;const v=Math.abs(dx)/(performance.now()-t0);
    tl.style.transition='';tl.style.transform='';tl.style.opacity='';
-   if(Math.abs(dx)>70||v>.45)go(addD(sel,dx<0?1:-1),dx<0?1:-1);else tl.animate([{transform:`translateX(${dx*.6}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'})};
+   if(Math.abs(dx)>70||v>.45)step(dx<0?1:-1);else tl.animate([{transform:`translateX(${dx*.6}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'})};
  tl.addEventListener('pointerup',end);tl.addEventListener('pointercancel',end);
- tl.addEventListener('click',e=>{if(swiped){swiped=false;return}
+ tl.addEventListener('click',e=>{if(swiped){swiped=false;e.stopImmediatePropagation();e.preventDefault()}},true)}
+swipeNav($('#tl'),d=>go(addD(sel,d),d));
+swipeNav($('#strip'),d=>go(addD(sel,7*d),d));
+swipeNav($('#wk'),d=>go(addD(sel,7*d),d));
+swipeNav($('#mo'),d=>go(addMo(sel,d),d));
+{const tl=$('#tl');
+ tl.addEventListener('click',e=>{
    const a=e.target.closest('[data-a]'),b=e.target.closest('[data-b]');
    if(a)return apptForm(S.docs[a.dataset.a]);if(b)return blockForm(S.docs[b.dataset.b]);
    const evs=$('#evs');if(!evs)return;const r=evs.getBoundingClientRect();if(e.clientX<r.left)return;
@@ -444,7 +450,8 @@ function apptForm(a,pre={},clientId){
   const clients=all('client').sort((x,y)=>x.name.localeCompare(y.name));
   openSheet(`<form id="f" autocomplete="off">
   ${isNew?`<div class="seg"><button type="button" class="on">Appointment</button><button type="button" id="toBlock">Block time</button></div>`:`<h2>Edit appointment</h2>`}
-  <label for="fc">Client</label><select class="in" id="fc" name="client">${clients.length?'':'<option value="">No clients yet</option>'}${clients.map(c=>`<option value="${esc(c.id)}"${c.id===a.client?' selected':''}>${esc(c.name)}</option>`).join('')}<option value="__new"${!clients.length?' selected':''}>+ New client</option></select>
+  <label for="fq">Client</label><input type="hidden" id="fc" name="client" value="${esc(clients.length?(cli(a.client)?a.client:''):'__new')}">
+  ${clients.length?`<div class="cpk"><input class="in" id="fq" type="search" placeholder="Type her name or phone" value="${esc((cli(a.client)||{}).name||'')}" autocomplete="off" autocapitalize="words" enterkeyhint="search"><button type="button" class="sec" id="fall">All clients</button></div><div class="cl" id="cl" hidden></div>`:''}
   <div id="nc"${clients.length?' hidden':''}><div class="two"><div><label for="nn">Name</label><input class="in" id="nn" name="nn" autocomplete="name"></div><div><label for="np">Phone</label><input class="in" id="np" name="np" type="tel" autocomplete="tel"></div></div></div>
   <span class="lb">Service</span><div class="chips" id="svcs">${sv.map(s=>`<button type="button" class="chip${s.id===a.service?' on':''}" data-s="${esc(s.id)}" style="--c:${esc(s.color)}"><span class="dot"></span>${esc(s.name)}${money(s.price)?`<small>${esc(money(s.price))}</small>`:''}</button>`).join('')}</div>
   <div class="two"><div><label for="fd">Date</label><input class="in" id="fd" type="date" name="date" value="${esc(a.date)}" required></div><div><label for="fs">Start</label><input class="in" id="fs" type="time" step="300" name="start" value="${esc(a.start)}" required></div></div>
@@ -461,7 +468,18 @@ function apptForm(a,pre={},clientId){
     const dh=dayH(f.date.value),msgs=[];if(!dh.open)msgs.push('This day is closed in your working hours.');else if(s<dh.s||e>dh.e)msgs.push(`Outside your working hours (${fT(dh.s)}–${fT(dh.e)}).`);
     if(c.length)msgs.push('Overlaps with '+c.map(i=>(i.t==='b'?(i.label||'blocked time'):cname(i))+` (${fT(i.s)}–${fT(i.e)})`).join(', '));
     w.hidden=!msgs.length;w.textContent=msgs.join(' ')};
-  f.client.onchange=()=>{$('#nc').hidden=f.client.value!=='__new'};
+  const fq=$('#fq'),cl=$('#cl');
+  const pick=(id,nm)=>{f.client.value=id;if(id==='__new'){$('#nc').hidden=false;if(nm&&!f.nn.value)f.nn.value=nm;cl.hidden=true;f.nn.focus();return}
+    $('#nc').hidden=true;fq.value=nm;cl.hidden=true};
+  const list=q=>{q=String(q||'').trim().toLowerCase();const qd=q.replace(/\D/g,'');
+    const m=clients.filter(c=>!q||String(c.name||'').toLowerCase().includes(q)||String(c.ig||'').toLowerCase().includes(q)||(qd.length>=3&&String(c.phone||'').replace(/\D/g,'').includes(qd)));
+    cl.innerHTML=m.map(c=>`<button type="button" class="row${c.id===f.client.value?' on':''}" data-pc="${esc(c.id)}"><span class="av" style="--c:${hue(c.name)}">${esc(ini(c.name))}</span><span class="t"><b>${esc(c.name)}</b>${c.phone?`<small>${esc(c.phone)}</small>`:''}</span></button>`).join('')
+      +`<button type="button" class="row nw" data-pc="__new"><span class="t"><b>+ New client${q?` “${esc(fq.value.trim())}”`:''}</b></span></button>`;
+    cl.hidden=false};
+  if(fq){fq.addEventListener('input',()=>{f.client.value='';$('#nc').hidden=true;list(fq.value)});
+    fq.addEventListener('focus',()=>{if(!f.client.value)list(fq.value)});
+    $('#fall').onclick=()=>{if(!cl.hidden&&!fq.value.trim()){cl.hidden=true;return}list('');cl.scrollTop=0};
+    cl.onclick=e=>{const b=e.target.closest('[data-pc]');if(!b)return;const c=cli(b.dataset.pc);pick(b.dataset.pc,c?c.name:fq.value.trim())}}
   $('#svcs').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;service=b.dataset.s;f.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));const s=svc(service);if(s&&isNew)f.dur.value=s.dur;check()};
   $('#cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.c;$('#cols').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
   ['date','start','dur'].forEach(n=>f[n].addEventListener('input',check));check();
@@ -471,6 +489,9 @@ function apptForm(a,pre={},clientId){
     if(dt)dt.onclick=()=>{const cur=S.docs[a.id];if(!cur||!cur.dep)return;const o={...cur,dep:{...cur.dep,status:cur.dep.status==='paid'?'asked':'paid'}};put(o);apptForm(o);toast(o.dep.status==='paid'?'Deposit received':'Deposit marked as waiting')};
     if(da)da.onclick=()=>depositSheet(S.docs[a.id]||a,false);arm($('#dl'),()=>{del(a.id);closeSheet();toast('Appointment deleted')})}
   f.onsubmit=async e=>{e.preventDefault();let client=f.client.value;
+    if(!client&&fq&&fq.value.trim()){const t=fq.value.trim().toLowerCase(),ex=clients.filter(c=>String(c.name||'').trim().toLowerCase()===t);
+      if(ex.length===1)client=ex[0].id;else{if(!f.nn.value)f.nn.value=fq.value.trim();$('#nc').hidden=false}}
+    if(!client&&fq&&!fq.value.trim()&&!f.nn.value.trim()){fq.focus();list('');toast('Choose a client');return}
     if(client==='__new'||!client){const n=f.nn.value.trim();if(!n){f.nn.focus();toast('Add the client’s name');return}
       const c={id:nid('c'),kind:'client',name:n,phone:f.np.value.trim(),email:'',ig:'',notes:'',created:Date.now()};await put(c);client=c.id}
     const o={...a,client,service,color,date:f.date.value,start:f.start.value,dur:+f.dur.value,notes:f.notes.value.trim()};
