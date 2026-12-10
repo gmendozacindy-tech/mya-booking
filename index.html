@@ -146,14 +146,14 @@ textarea.in{height:auto;min-height:92px;padding:12px;resize:vertical;line-height
 #login .logo{margin:0 auto 18px}
 #login .err{color:#d93a3a;font-size:14px;min-height:20px;margin-top:6px}
 .newb{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 25%,transparent)}
-.newb[hidden]{display:none}
+.newb[hidden]{display:none}.newb .row small.av2{white-space:normal}.rqv{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px 14px;margin:8px 0 0;font-size:15px}
 .newb .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:var(--acc)}
 .newb .row{border-bottom-color:color-mix(in srgb,var(--acc) 15%,transparent)}
 .newb .row:last-child{border-bottom:0}
 .olk{display:flex;align-items:center;gap:10px;padding:10px 0;font-weight:600;border-bottom:1px solid var(--line)}
 .olk input{width:20px;height:20px;accent-color:var(--acc)}
 .lnk{word-break:break-all;font-weight:600;color:var(--acc)}
-.mc em{font-style:normal;font-size:9px;font-weight:700;line-height:1.5;padding:0 4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 62%,var(--bg));color:var(--bg)}.mc.on em{background:var(--bg);color:var(--ink)}.dy i span.bk{border-radius:1px;background:var(--mute)}#strip,#wk,#mo{touch-action:pan-y}.cpk{display:flex;gap:8px}.cpk .in{flex:1;min-width:0}.cpk .sec{flex:none}.cl{max-height:250px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;margin-top:6px;padding:0 12px;background:var(--card)}.cl .row{padding:9px 0}.cl .row:last-child{border-bottom:0}.cl .av{width:34px;height:34px;font-size:13px}.cl .row.nw b{color:var(--acc)}.cl .row.on{font-weight:700}</style>
+.mc em{font-style:normal;font-size:9px;font-weight:700;line-height:1.5;padding:0 4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 62%,var(--bg));color:var(--bg)}.mc.on em{background:var(--bg);color:var(--ink)}.dy i span.bk{border-radius:1px;background:var(--mute)}#strip,#wk,#mo{touch-action:pan-y}.cpk{display:flex;gap:8px}.cpk .in{flex:1;min-width:0}.cpk .sec{flex:none}.cl{max-height:250px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;margin-top:6px;padding:0 12px;background:var(--card)}.cl .row{padding:9px 0}.cl .row:last-child{border-bottom:0}.cl .av{width:34px;height:34px;font-size:13px}.cl .row.nw b{color:var(--acc)}.cl .row.on{font-weight:700}.sum .fit{flex-basis:100%;font-size:13px;line-height:1.45}.sum .fit b{font-size:13px;font-weight:700}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>if(top!==self)top.location.replace(self.location.href)</script>
 </head>
@@ -172,7 +172,7 @@ textarea.in{height:auto;min-height:92px;padding:12px;resize:vertical;line-height
     <div class="strip" id="strip"></div>
     <div class="vseg" id="vseg"><button data-cv="day">Day</button><button data-cv="week">Week</button><button data-cv="month">Month</button></div>
   </div>
-  <div class="wrap"><div class="newb" id="newb" hidden></div><div class="sum" id="sum"></div><div class="tl" id="tl"></div><div id="wk" hidden></div><div id="mo" hidden></div></div>
+  <div class="wrap"><div class="newb" id="newb" hidden></div><div class="newb" id="reqb" hidden></div><div class="sum" id="sum"></div><div class="tl" id="tl"></div><div id="wk" hidden></div><div id="mo" hidden></div></div>
   <button class="fab" id="fab" aria-label="New appointment"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </section>
 <section id="v-clients" class="view" hidden>
@@ -282,7 +282,7 @@ function listen(){if(chan)sb.removeChannel(chan);
   chan=sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{
     if(p.eventType==='DELETE'){if(p.old&&p.old.id)delete S.docs[p.old.id]}
     else{const r=p.new;if(r.id==='settings')S.settings=mig(r.data);else{const was=S.docs[r.id];S.docs[r.id]={...r.data,id:r.id,kind:r.kind};
-      if(!was&&r.kind==='appt'&&r.data.source==='online')toast('New online booking: '+cname(S.docs[r.id]))}}
+      if(!was&&r.kind==='appt'&&r.data.source==='online')toast('New online booking: '+cname(S.docs[r.id]));if(!was&&r.kind==='request')toast('New request: '+(r.data.name||''))}}
     saveLocal();render();refreshSet()}).subscribe()}
 /* photos live in a private bucket; each one is shown through a short-lived signed link */
 const PU={};
@@ -336,7 +336,7 @@ function renderDay(){
   $('#tl').innerHTML=`${g}${off}<div class="evs" id="evs">${ev}</div><div class="now" id="now" hidden></div>`;
   $('#tl').style.height=((eh-sh)*H)+'px';
   const ap=list.filter(i=>i.t==='a'),mins=ap.reduce((a,i)=>a+i.e-i.s,0),rev=ap.reduce((a,i)=>a+(+(svc(i.service)||{}).price||0),0);
-  $('#sum').innerHTML=`<b>${esc(fD(sel))}</b><span>${dh.open?'':'Closed · '}${ap.length?`${ap.length} appointment${ap.length>1?'s':''} · ${Math.floor(mins/60)}h${mins%60?' '+mins%60+'m':''} booked${rev?' · '+money(rev):''}`:'Nothing booked. Tap the timeline to add one.'}</span>`;
+  $('#sum').innerHTML=`<b>${esc(fD(sel))}</b><span>${dh.open?'':'Closed · '}${ap.length?`${ap.length} appointment${ap.length>1?'s':''} · ${Math.floor(mins/60)}h${mins%60?' '+mins%60+'m':''} booked${rev?' · '+money(rev):''}`:'Nothing booked. Tap the timeline to add one.'}</span>${(()=>{const f=fits(sel,3);return f.length?`<span class="fit">Still possible: ${f.map(x=>`<b>${esc(x.s.name)}</b> ${x.ts.map(m=>esc(fT(m))).join(', ')}`).join(' · ')}</span>`:''})()}`;
   nowLine();
 }
 function sumFor(dates,label){const ap=all('appt').filter(a=>dates.includes(a.date)),rev=ap.reduce((x,a)=>x+(+(svc(a.service)||{}).price||0),0);
@@ -446,7 +446,8 @@ async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied'
 const durOpts=v=>{let h='';for(let m=15;m<=360;m+=15)h+=`<option value="${m}"${m==v?' selected':''}>${m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'')}</option>`;return h};
 function apptForm(a,pre={},clientId){
   const isNew=!a;const sv=S.settings.services;
-  a=a||{id:nid('a'),kind:'appt',client:clientId||'',service:(sv[0]||{}).id||'',date:pre.date||sel,start:pre.start||'10:00',dur:(sv[0]||{}).dur||60,notes:'',color:'',reminded:false};
+  const s0=sv.find(x=>x.id===pre.service)||sv[0]||{};
+  a=a||{id:nid('a'),kind:'appt',client:clientId||'',service:s0.id||'',date:pre.date||sel,start:pre.start||'10:00',dur:s0.dur||60,notes:pre.notes||'',color:'',reminded:false};
   const clients=all('client').sort((x,y)=>x.name.localeCompare(y.name));
   openSheet(`<form id="f" autocomplete="off">
   ${isNew?`<div class="seg"><button type="button" class="on">Appointment</button><button type="button" id="toBlock">Block time</button></div>`:`<h2>Edit appointment</h2>`}
@@ -608,18 +609,24 @@ function renderRemind(){
 $('#rlist').onclick=e=>{const r=e.target.closest('[data-r]');if(r)remindSheet(S.docs[r.dataset.r])};
 function renderBadge(){const n=all('appt').filter(isDue).length;const b=$('#badge');b.hidden=!n;b.textContent=n}
 setInterval(()=>{renderBadge();if(view==='remind')renderRemind()},5*60000);
-function openings(){
-  const st=S.settings,minD=Math.min(...st.services.map(s=>+s.dur||60)),out=[],now=new Date(),nm=now.getHours()*60+now.getMinutes();
-  for(let i=0;i<7;i++){const d=addD(today(),i);const dh=dayH(d);if(!dh.open)continue;let from=dh.s,to=Math.min(dh.e,24*60-1);if(i===0)from=Math.max(from,Math.ceil((nm+30)/15)*15);
-    const busy=items(d).map(x=>[x.s,x.e]).sort((a,b)=>a[0]-b[0]);const free=[];let cur=from;
-    for(const[a,b]of busy){if(a>cur)free.push([cur,Math.min(a,to)]);cur=Math.max(cur,b)}if(cur<to)free.push([cur,to]);
-    const ok=free.filter(([a,b])=>b-a>=minD);if(ok.length)out.push(`• ${fD(d,{weekday:'long',day:'numeric',month:'short'})} : ${ok.map(([a,b])=>tF(toT(a))+' – '+tF(toT(b))).join(', ')}`)}
-  const txt=out.length?`Mes disponibilités cette semaine :\n${out.join('\n')}\n\nÉcris-moi pour réserver ta place! – Mya Beauty`:'';
-  openSheet(`<h2>Share your openings</h2><p class="note" style="margin-top:-6px">Free times for the next 7 days, from your working hours for each day, appointments and blocked time. Paste it in an Instagram story, a DM or a text.</p>
-  ${txt?`<textarea class="in" id="op" rows="9">${esc(txt)}</textarea><div class="acts"><button class="pri" id="cp">${ic.copy} Copy</button></div>`:'<div class="empty"><b>Fully booked</b>No openings long enough for a service in the next 7 days.</div>'}`);
+/* which services still fit in a day's free time, with start times back to back */
+function fits(d,max=4){const dh=dayH(d),t0=today();if(!dh.open||d<t0)return [];const now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  let from=dh.s;const to=Math.min(dh.e,24*60-1);if(d===t0)from=Math.max(from,Math.ceil((nm+30)/15)*15);
+  const busy=items(d).map(x=>[x.s,x.e]).sort((a,b)=>a[0]-b[0]),free=[];let cur=from;
+  for(const[a,b]of busy){if(a>cur)free.push([cur,Math.min(a,to)]);cur=Math.max(cur,b)}if(cur<to)free.push([cur,to]);
+  return (S.settings.services||[]).map(s=>{const L=+s.dur||60,ts=[];for(const[a,b]of free)for(let t=a;t+L<=b&&ts.length<max;t+=L)ts.push(t);return {s,ts}}).filter(x=>x.ts.length)}
+function openings(days){
+  days=days===14?14:7;const out=[];
+  for(let i=0;i<days;i++){const d=addD(today(),i),f=fits(d);if(!f.length)continue;const t=fD(d,{weekday:'long',day:'numeric',month:'long'});
+    out.push(`${t.charAt(0).toUpperCase()+t.slice(1)}\n${f.map(x=>`• ${x.s.name} : ${x.ts.map(m=>tF(toT(m))).join(', ')}`).join('\n')}`)}
+  const txt=out.length?`Mes disponibilités ${days===7?'cette semaine':'des 2 prochaines semaines'} :\n\n${out.join('\n\n')}\n\nRéserve ta place ici : ${BOOK_URL}\n– Mya Beauty`:'';
+  openSheet(`<h2>Share your openings</h2><p class="note" style="margin-top:-6px">The services that still fit in your free time, with the start times, from your working hours, appointments and blocked time. Paste it in an Instagram story, a DM or a text.</p>
+  <div class="seg" id="opd" style="margin:12px 0 4px"><button type="button" data-n="7"${days===7?' class="on"':''}>Next 7 days</button><button type="button" data-n="14"${days===14?' class="on"':''}>Next 14 days</button></div>
+  ${txt?`<textarea class="in" id="op" rows="14">${esc(txt)}</textarea><div class="acts"><button class="pri" id="cp">${ic.copy} Copy</button></div>`:`<div class="empty"><b>Fully booked</b>No openings long enough for a service in the next ${days} days.</div>`}`);
+  $('#opd').onclick=e=>{const b=e.target.closest('[data-n]');if(b&&+b.dataset.n!==days)openings(+b.dataset.n)};
   if(txt)$('#cp').onclick=()=>copy($('#op').value);
 }
-$('#share').onclick=openings;
+$('#share').onclick=()=>openings(7);
 
 /* ---------- clients ---------- */
 function renderClients(){
@@ -764,6 +771,25 @@ function renderNew(){const el=$('#newb');const n=all('appt').filter(a=>a.source=
   el.innerHTML=`<div class="hd"><span>${n.length} new online booking${n.length>1?'s':''}</span><button class="pill" id="seen">Got it</button></div>${n.map(a=>{const s=svc(a.service);return `<button class="row" data-nb="${esc(a.id)}" style="--c:${esc(colorOf(a))}"><span class="dot"></span><span class="t"><b>${esc(cname(a))}</b><small>${esc(fD(a.date,{weekday:'short',month:'short',day:'numeric'}))} · ${esc(fT(a.start))}${s?' · '+esc(s.name):''}</small></span>${a.dep&&a.dep.status!=='paid'?'<span class="tag">Text deposit</span>':''}</button>`}).join('')}`}
 $('#newb').onclick=e=>{if(e.target.closest('#seen')){all('appt').filter(a=>a.source==='online'&&a.seen===false).forEach(a=>put({...a,seen:true}));return}
   const r=e.target.closest('[data-nb]');if(!r)return;const a=S.docs[r.dataset.nb];if(!a)return;put({...a,seen:true});sel=a.date;renderCal();const x=S.docs[a.id];if(x.dep&&x.dep.status!=='paid')depositSheet(x,false);else apptForm(x)};
+/* ---------- requests from clients who found no time that works ---------- */
+function renderReq(){const el=$('#reqb');const n=all('request').sort((x,y)=>(y.at||0)-(x.at||0));
+  el.hidden=!n.length;if(!n.length){el.innerHTML='';return}
+  el.innerHTML=`<div class="hd"><span>${n.length} client request${n.length>1?'s':''}</span></div>${n.map(r=>`<button class="row" data-rq="${esc(r.id)}" style="--c:var(--acc)"><span class="dot"></span><span class="t"><b>${esc(r.name||'')}${r.svcName?' · '+esc(r.svcName):''}</b><small>${esc(r.avail||'')}</small></span>${r.seen?'':'<span class="tag">New</span>'}</button>`).join('')}`}
+$('#reqb').onclick=e=>{const b=e.target.closest('[data-rq]');if(b&&S.docs[b.dataset.rq])requestSheet(S.docs[b.dataset.rq])};
+function requestSheet(r){if(!r.seen)put({...r,seen:true});
+  const dg=String(r.phone||'').replace(/\D/g,''),first=String(r.name||'').trim().split(' ')[0];
+  const txt=`Bonjour ${first}! C’est Mya Beauty. Merci pour ta demande${r.svcName?' pour un '+r.svcName:''}. `;
+  openSheet(`<h2>Request from ${esc(r.name||'')}</h2>
+  <p class="kv">${r.svcName?esc(r.svcName)+' · ':''}${esc(r.phone||'')}${r.email?' · '+esc(r.email):''}</p>
+  <p class="kv">Sent ${esc(new Date(r.at||Date.now()).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</p>
+  <span class="lb">Her availability</span><p class="rqv">${esc(r.avail||'')}</p>
+  ${r.notes?`<span class="lb">Note</span><p class="rqv">${esc(r.notes)}</p>`:''}
+  <div class="cta">${dg?`<a href="https://gmendozacindy-tech.github.io/mya-text/#to=${encodeURIComponent(dg)}&body=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${ic.sms} Text her</a>`:''}<button type="button" id="rbk">Book her</button></div>
+  <div class="acts"><button type="button" class="sec dang" id="rdl">Done · remove request</button></div>`);
+  $('#rbk').onclick=async()=>{let c=all('client').find(x=>dg.length>=10&&String(x.phone||'').replace(/\D/g,'').slice(-10)===dg.slice(-10));
+    if(!c){c={id:nid('c'),kind:'client',name:r.name||'Client',phone:r.phone||'',email:r.email||'',ig:'',notes:'',created:Date.now(),source:'request'};await put(c)}
+    apptForm(null,{date:sel,service:r.service,notes:'Demande : '+(r.avail||'')+(r.notes?'\n'+r.notes:'')},c.id)};
+  arm($('#rdl'),()=>{del(r.id);closeSheet();toast('Request removed')})}
 function importSheet(){openSheet(`<form id="f"><h2>Import backup</h2><p class="note" style="margin:0 0 10px">In the old app, open Settings and tap Copy backup. Paste it here. Clients, appointments, blocks and notes come over; photos from the old app stay there.</p>
   <textarea class="in" id="ij" rows="6" placeholder="Paste backup here" autocapitalize="none" spellcheck="false"></textarea>
   <div class="acts"><button class="pri" type="submit" id="isv">Import</button></div></form>`);
@@ -774,7 +800,7 @@ function importSheet(){openSheet(`<form id="f"><h2>Import backup</h2><p class="n
     const rows=[...docs.map(row),row(st)];
     for(let i=0;i<rows.length;i+=200){const {error}=await sb.from('docs').upsert(rows.slice(i,i+200));if(error){toast('Import stopped. Try again.');$('#isv').disabled=false;return}}
     await pull();closeSheet();toast(`Imported ${docs.length} items`)}}
-function render(){renderCal();renderNew();renderClients();renderRemind();renderBadge()}
+function render(){renderCal();renderNew();renderReq();renderClients();renderRemind();renderBadge()}
 addEventListener('resize',()=>{clearTimeout(render.t);render.t=setTimeout(renderCal,150)});
 
 loadLocal();render();requestAnimationFrame(scrollNow);
