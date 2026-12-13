@@ -423,7 +423,8 @@ function openSheet(html){clearTimeout(closeT);$('#sbody').innerHTML=html;hyd();$
   if(!sh.hidden&&sh.classList.contains('on')){$('#sbody').animate([{opacity:0,filter:'blur(2px)'},{opacity:1,filter:'none'}],{duration:180,easing:'ease-out'});return}
   sh.hidden=scrim.hidden=false;sh.style.transform='';void sh.offsetHeight;sh.classList.add('on');scrim.classList.add('on');
   document.body.style.overflow='hidden'}
-function closeSheet(){sh.style.transform='';sh.style.transition='';sh.classList.remove('on');scrim.classList.remove('on');document.body.style.overflow='';
+let retBook=null;
+function closeSheet(){retBook=null;sh.style.transform='';sh.style.transition='';sh.classList.remove('on');scrim.classList.remove('on');document.body.style.overflow='';
   closeT=setTimeout(()=>{sh.hidden=scrim.hidden=true;$('#sbody').innerHTML=''},300)}
 scrim.onclick=closeSheet;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden)closeSheet()});
@@ -445,14 +446,15 @@ async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied'
 /* ---------- appointment form ---------- */
 const durOpts=v=>{let h='';for(let m=15;m<=360;m+=15)h+=`<option value="${m}"${m==v?' selected':''}>${m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'')}</option>`;return h};
 function apptForm(a,pre={},clientId){
-  const isNew=!a;const sv=S.settings.services;
+  retBook=null;const isNew=!a;const sv=S.settings.services;
   const s0=sv.find(x=>x.id===pre.service)||sv[0]||{};
-  a=a||{id:nid('a'),kind:'appt',client:clientId||'',service:s0.id||'',date:pre.date||sel,start:pre.start||'10:00',dur:s0.dur||60,notes:pre.notes||'',color:'',reminded:false};
+  a=a||{id:nid('a'),kind:'appt',client:clientId||'',service:s0.id||'',date:pre.date||sel,start:pre.start||'10:00',dur:pre.dur||s0.dur||60,notes:pre.notes||'',color:pre.color||'',reminded:false};
   const clients=all('client').sort((x,y)=>x.name.localeCompare(y.name));
   openSheet(`<form id="f" autocomplete="off">
   ${isNew?`<div class="seg"><button type="button" class="on">Appointment</button><button type="button" id="toBlock">Block time</button></div>`:`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Edit appointment</h2>${cli(a.client)?`<button type="button" class="pill" id="vcl">Client profile</button>`:''}</div>`}
   <label for="fq">Client</label><input type="hidden" id="fc" name="client" value="${esc(clients.length?(cli(a.client)?a.client:''):'__new')}">
   ${clients.length?`<div class="cpk"><input class="in" id="fq" type="search" placeholder="Type her name or phone" value="${esc((cli(a.client)||{}).name||'')}" autocomplete="off" autocapitalize="words" enterkeyhint="search"><button type="button" class="sec" id="fall">All clients</button></div><div class="cl" id="cl" hidden></div>`:''}
+  <button type="button" class="pill" id="fdos" style="margin-top:8px" hidden></button>
   <div id="nc"${clients.length?' hidden':''}><div class="two"><div><label for="nn">Name</label><input class="in" id="nn" name="nn" autocomplete="name"></div><div><label for="np">Phone</label><input class="in" id="np" name="np" type="tel" autocomplete="tel"></div></div></div>
   <span class="lb">Service</span><div class="chips" id="svcs">${sv.map(s=>`<button type="button" class="chip${s.id===a.service?' on':''}" data-s="${esc(s.id)}" style="--c:${esc(s.color)}"><span class="dot"></span>${esc(s.name)}${money(s.price)?`<small>${esc(money(s.price))}</small>`:''}</button>`).join('')}</div>
   <div class="two"><div><label for="fd">Date</label><input class="in" id="fd" type="date" name="date" value="${esc(a.date)}" required></div><div><label for="fs">Start</label><input class="in" id="fs" type="time" step="300" name="start" value="${esc(a.start)}" required></div></div>
@@ -484,8 +486,13 @@ function apptForm(a,pre={},clientId){
   $('#svcs').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;service=b.dataset.s;f.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));const s=svc(service);if(s&&isNew)f.dur.value=s.dur;check()};
   $('#cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.c;$('#cols').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
   ['date','start','dur'].forEach(n=>f[n].addEventListener('input',check));check();
+  const dos=()=>{const b=$('#fdos'),c=cli(f.client.value);b.hidden=!c;if(c)b.textContent='Open '+String(c.name).trim().split(' ')[0]+'’s file'};dos();
+  if(fq){fq.addEventListener('input',dos);cl.addEventListener('click',()=>setTimeout(dos))}
+  const openFile=()=>{const cid=f.client.value,c=cli(cid);if(!c)return;const st={date:f.date.value,start:f.start.value,service,dur:+f.dur.value,color,notes:f.notes.value};
+    const back=isNew?()=>apptForm(null,st,cid):()=>apptForm({...(S.docs[a.id]||a),client:cid,...st});retBook=back;clientSheet(c)};
+  $('#fdos').onclick=openFile;
   if(isNew)$('#toBlock').onclick=()=>blockForm(null,{date:f.date.value,start:f.start.value});
-  else{$('#rem').onclick=()=>remindSheet(S.docs[a.id]||a);if($('#vcl'))$('#vcl').onclick=()=>clientSheet(cli(a.client));
+  else{$('#rem').onclick=()=>remindSheet(S.docs[a.id]||a);if($('#vcl'))$('#vcl').onclick=openFile;
     const dt=$('#dpt'),da=$('#dpa');
     if(dt)dt.onclick=()=>{const cur=S.docs[a.id];if(!cur||!cur.dep)return;const o={...cur,dep:{...cur.dep,status:cur.dep.status==='paid'?'asked':'paid'}};put(o);apptForm(o);toast(o.dep.status==='paid'?'Deposit received':'Deposit marked as waiting')};
     if(da)da.onclick=()=>depositSheet(S.docs[a.id]||a,false);arm($('#dl'),()=>{del(a.id);closeSheet();toast('Appointment deleted')})}
@@ -649,12 +656,12 @@ function clientSheet(c){
   ${c.phone?`<button type="button" class="kv ed" data-ef="phone">Phone <b>${esc(c.phone)}</b></button>`:''}${c.email?`<button type="button" class="kv ed" data-ef="email">Email <b>${esc(c.email)}</b></button>`:''}${ig?`<button type="button" class="kv ed" data-ef="ig">Instagram <b>@${esc(ig)}</b></button>`:''}${c.bday?`<button type="button" class="kv ed" data-ef="bday">Birthday <b>${esc(fD(c.bday,{day:'numeric',month:'long'}))}</b></button>`:''}
   ${(()=>{const m=[['phone','Phone'],['email','Email'],['ig','Instagram'],['bday','Birthday']].filter(([k])=>!(k==='ig'?ig:c[k]));return m.length?`<div class="addi">${m.map(([k,l])=>`<button type="button" data-ef="${k}">+ ${l}</button>`).join('')}</div>`:''})()}
   <div class="cta">${ph?`<a href="tel:${esc(ph)}">${ic.ph} Call</a><a href="sms:${esc(ph)}">${ic.sms} Text</a>`:''}${c.email?`<a href="mailto:${esc(c.email)}">${ic.mail} Email</a>`:''}${igOk(ig)?`<a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">${ic.ig} Instagram</a>`:''}</div>
-  <div class="acts"><button class="pri" id="book">Book appointment</button><button class="sec" id="ed">Edit info</button></div>
+  <div class="acts">${retBook?`<button class="pri" id="rbk2">← Back to booking</button>`:`<button class="pri" id="book">Book appointment</button>`}<button class="sec" id="ed">Edit info</button></div>
   <div class="grp">Notes</div><textarea class="in" id="cnote" rows="4" placeholder="Write anything about her: lash style, curl, length, preferences, allergies…">${esc(c.notes||'')}</textarea><p class="note" id="cnst" style="margin-top:4px">Saves automatically.</p>
   <div class="grp">Client form</div>${ficheView(c)}<div class="acts" style="margin-top:8px"><button class="sec" id="fiche">${c.fiche&&Object.values(c.fiche).some(v=>v)?'Edit client form':'Fill in client form'}</button></div>
   <div class="grp">Visit notes and photos</div><div class="acts" style="margin-top:8px"><button class="sec" id="addn">+ Add note or photos</button></div>${notesView(c)}
   ${up.length?`<div class="grp">Upcoming</div>${up.map(li).join('')}`:''}${past.length?`<div class="grp">History</div>${past.map(li).join('')}`:''}`);
-  $('#book').onclick=()=>apptForm(null,{date:sel},c.id);$('#ed').onclick=()=>clientForm(c);$('#ed2').onclick=()=>clientForm(c);
+  if($('#book'))$('#book').onclick=()=>apptForm(null,{date:sel},c.id);if($('#rbk2'))$('#rbk2').onclick=()=>{const g=retBook;retBook=null;$('#cnote')&&$('#cnote').blur();g()};$('#ed').onclick=()=>clientForm(c);$('#ed2').onclick=()=>clientForm(c);
   $('#sbody').querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>clientForm(S.docs[c.id]||c,b.dataset.ef));
   {const ta=$('#cnote'),st=$('#cnst');let tm=null;const save=()=>{clearTimeout(tm);const cur=S.docs[c.id]||c,v=ta.value.trim();if(v===(cur.notes||''))return;S.docs[c.id]={...cur,notes:v};saveLocal();
       sb.from('docs').upsert(row(S.docs[c.id])).then(({error})=>{st.textContent=error?'Could not save. Check your connection.':'Saved ✓';if(!error)renderClients()})};
