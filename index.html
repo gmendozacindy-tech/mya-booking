@@ -476,7 +476,7 @@ function apptForm(a,pre={},clientId){
     $('#nc').hidden=true;fq.value=nm;cl.hidden=true};
   const list=q=>{q=String(q||'').trim().toLowerCase();const qd=q.replace(/\D/g,'');
     const m=clients.filter(c=>!q||String(c.name||'').toLowerCase().includes(q)||String(c.ig||'').toLowerCase().includes(q)||(qd.length>=3&&String(c.phone||'').replace(/\D/g,'').includes(qd)));
-    cl.innerHTML=m.map(c=>`<button type="button" class="row${c.id===f.client.value?' on':''}" data-pc="${esc(c.id)}"><span class="av" style="--c:${hue(c.name)}">${esc(ini(c.name))}</span><span class="t"><b>${esc(c.name)}</b>${c.phone?`<small>${esc(c.phone)}</small>`:''}</span></button>`).join('')
+    cl.innerHTML=(m.length>200?`<p class="note" style="margin:8px 0">${m.length} clients. Type her name to narrow it down.</p>`:'')+m.slice(0,200).map(c=>`<button type="button" class="row${c.id===f.client.value?' on':''}" data-pc="${esc(c.id)}"><span class="av" style="--c:${hue(c.name)}">${esc(ini(c.name))}</span><span class="t"><b>${esc(c.name)}</b>${c.phone?`<small>${esc(c.phone)}</small>`:''}</span></button>`).join('')
       +`<button type="button" class="row nw" data-pc="__new"><span class="t"><b>+ New client${q?` “${esc(fq.value.trim())}”`:''}</b></span></button>`;
     cl.hidden=false};
   if(fq){fq.addEventListener('input',()=>{f.client.value='';$('#nc').hidden=true;list(fq.value)});
@@ -636,15 +636,22 @@ function openings(days){
 $('#share').onclick=()=>openings(7);
 
 /* ---------- clients ---------- */
+/* big lists: only drawn while the Clients tab is open, 150 rows at a time */
+let clLim=150;
 function renderClients(){
-  const q=$('#q').value.trim().toLowerCase();const t=today();
-  const cs=all('client').filter(c=>!q||[c.name,c.phone,c.email,c.ig].some(v=>String(v||'').toLowerCase().includes(q))).sort((x,y)=>x.name.localeCompare(y.name));
-  if(!all('client').length){$('#clist').innerHTML='<div class="empty"><b>No clients yet</b>Add a client here, or book an appointment and add them on the spot.</div>';return}
+  if($('#v-clients').hidden)return;
+  const q=$('#q').value.trim().toLowerCase(),qd=q.replace(/\D/g,''),t=today(),allc=all('client');
+  if(!allc.length){$('#clist').innerHTML='<div class="empty"><b>No clients yet</b>Add a client here, or book an appointment and add them on the spot.</div>';return}
+  const cs=allc.filter(c=>!q||[c.name,c.email,c.ig].some(v=>String(v||'').toLowerCase().includes(q))||(qd.length>=3&&String(c.phone||'').replace(/\D/g,'').includes(qd))).sort((x,y)=>String(x.name).localeCompare(String(y.name)));
   if(!cs.length){$('#clist').innerHTML='<div class="empty">No client matches that search.</div>';return}
-  $('#clist').innerHTML=cs.map(c=>{const nx=all('appt').filter(a=>a.client===c.id&&a.date>=t).sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start))[0];
-    return `<button class="row" data-c="${esc(c.id)}"><span class="av" style="--c:${hue(c.name)}">${esc(ini(c.name))}</span><span class="t"><b>${esc(c.name)}</b><small>${nx?'Next: '+esc(fD(nx.date,{month:'short',day:'numeric'}))+' at '+esc(fT(nx.start)):esc(c.phone||(c.ig?'@'+igH(c.ig):c.email)||'No contact yet')}</small></span></button>`}).join('');
+  const nx={};all('appt').forEach(a=>{if(a.date>=t){const k=a.date+a.start,o=nx[a.client];if(!o||k<o.date+o.start)nx[a.client]=a}});
+  const shown=cs.slice(0,clLim);
+  $('#clist').innerHTML=`<p class="note" style="margin:6px 0 2px">${q?cs.length+' match'+(cs.length>1?'es':''):cs.length+' clients'}</p>`+shown.map(c=>{const n=nx[c.id];
+    return `<button class="row" data-c="${esc(c.id)}"><span class="av" style="--c:${hue(c.name)}">${esc(ini(c.name))}</span><span class="t"><b>${esc(c.name)}</b><small>${n?'Next: '+esc(fD(n.date,{month:'short',day:'numeric'}))+' at '+esc(fT(n.start)):esc(c.phone||(c.ig?'@'+igH(c.ig):c.email)||'No contact yet')}</small></span></button>`}).join('')
+    +(cs.length>shown.length?`<div class="acts"><button class="sec" id="clmore" type="button">Show more (${cs.length-shown.length} left)</button></div><p class="note">Tip: type her name or phone above to find her faster.</p>`:'');
+  const mb=$('#clmore');if(mb)mb.onclick=()=>{clLim+=300;renderClients()};
 }
-$('#q').addEventListener('input',renderClients);
+$('#q').addEventListener('input',()=>{clLim=150;renderClients()});
 $('#clist').onclick=e=>{const r=e.target.closest('[data-c]');if(r)clientSheet(S.docs[r.dataset.c])};
 $('#addc').onclick=()=>clientForm(null);
 function clientSheet(c){
@@ -779,7 +786,7 @@ function renderSet(){
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);
   $('#tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
-  if(view==='set')renderSet();window.scrollTo(0,0)};
+  if(view==='set')renderSet();if(view==='clients')renderClients();window.scrollTo(0,0)};
 function renderNew(){const el=$('#newb');const n=all('appt').filter(a=>a.source==='online'&&a.seen===false).sort((x,y)=>(y.bookedAt||0)-(x.bookedAt||0));
   el.hidden=!n.length;if(!n.length){el.innerHTML='';return}
   el.innerHTML=`<div class="hd"><span>${n.length} new online booking${n.length>1?'s':''}</span><button class="pill" id="seen">Got it</button></div>${n.map(a=>{const s=svc(a.service);return `<button class="row" data-nb="${esc(a.id)}" style="--c:${esc(colorOf(a))}"><span class="dot"></span><span class="t"><b>${esc(cname(a))}</b><small>${esc(fD(a.date,{weekday:'short',month:'short',day:'numeric'}))} · ${esc(fT(a.start))}${s?' · '+esc(s.name):''}</small></span>${a.dep&&a.dep.status!=='paid'?'<span class="tag">Text deposit</span>':''}</button>`}).join('')}`}
